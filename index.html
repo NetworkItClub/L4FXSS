@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>L4F</title>
+  <style>body{font-family:system-ui;max-width:900px;margin:28px auto;padding:0 16px}.box{padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:14px}pre{background:#f6f6f6;padding:8px;border-radius:6px}</style>
+</head>
+<body>
+  <h1>L4F WEB TESTING</h1>
+
+  <div class="box">
+    <p>web ini dapat memberi alert, mungkinkah flagnya bisa di alert di web ini</p>
+    <p><a id="linkAlert" href="?q=alert(1)">Try alert(1)</a></p>
+  </div>
+
+  <div class="box">
+    <h3>Output</h3>
+    <div id="out"><em>Belum ada output.</em></div>
+  </div>
+
+<script>
+function show(text){
+  document.getElementById('out').innerHTML = '<pre>' + String(text) + '</pre>';
+}
+
+// eksekusi JS aman? intentionally insecure: menjalankan kode dari q
+function runCode(code){
+  try{
+    // jika code === 'flag' -> fetch /flag.txt otomatis
+    if(code === 'flag'){
+      fetch('/flag.txt').then(r=>{
+        if(!r.ok) throw new Error('flag not found');
+        return r.text();
+      }).then(t=>{
+        show('FLAG: ' + t.trim());
+      }).catch(e=>{
+        show('Error fetching flag: ' + e);
+      });
+      return;
+    }
+
+    // otherwise treat as JS expression and run via Function
+    const fn = new Function(code);
+    const res = fn();
+    if(res && typeof res.then === 'function'){
+      res.then(v => show('Promise resolved: ' + (typeof v === 'string' ? v : JSON.stringify(v))))
+         .catch(e => show('Promise rejected: ' + e));
+    } else {
+      show('Result: ' + String(res));
+    }
+  } catch(e){
+    show('Error: ' + e);
+  }
+}
+
+const params = new URLSearchParams(location.search);
+const q = params.get('q');
+if(q){
+  // jika URL-encoded, browser sudah decode; run langsung
+  runCode(q);
+}
+</script>
+</body>
+</html>
